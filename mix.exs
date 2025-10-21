@@ -10,6 +10,8 @@ defmodule Userfs.MixProject do
       start_permanent: Mix.env() == :prod,
       package: package(),
       deps: deps(),
+      # Uncomment this to compile the C code in c_src (see Tasks.Compile.Make below)
+      ###compilers: [:make | Mix.compilers],
       elixirc_paths: elixirc_paths(Mix.env),
       test_coverage: [tool: ExCoveralls],
       preferred_cli_env: [coveralls: :test, 'coveralls.html': :test],
@@ -54,4 +56,18 @@ defmodule Userfs.MixProject do
     ["lib"]
   end
 
+end
+
+defmodule Mix.Tasks.Compile.Make do
+  use Mix.Task
+  @impl true
+  def run(_) do
+    Mix.shell().info("Custom C compiler task is starting...")
+    case System.cmd("make", ["-C", "c_src"], stderr_to_stdout: true) do
+      {output, 0} ->
+      Mix.shell().info("Native C code compiled successfully.")
+      Mix.shell().info(output)
+      :ok
+    end
+  end
 end
